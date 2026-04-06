@@ -25,7 +25,9 @@ public class Maintenance {
     private LocalDateTime repairedAt;
     
     private String status;
-    
+
+    private String faultCategory;
+
     private LocalDateTime createdAt;
     
     private LocalDateTime updatedAt;
@@ -100,6 +102,14 @@ public class Maintenance {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getFaultCategory() {
+        return faultCategory;
+    }
+
+    public void setFaultCategory(String faultCategory) {
+        this.faultCategory = faultCategory;
     }
 
     public LocalDateTime getCreatedAt() {
