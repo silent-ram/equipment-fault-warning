@@ -34,6 +34,10 @@
               <span class="card-title">{{ model.deviceType }}</span>
               <div class="card-actions">
                 <el-button size="small" type="primary" :loading="singleTrainLoading[model.deviceType]" @click="handleRetrainSingle(model.deviceType)">训练</el-button>
+                <el-button size="small" @click="openVersionDialog(model)">
+                  <el-icon><Clock /></el-icon>
+                  版本
+                </el-button>
                 <el-tag :type="model.replaced ? 'success' : 'info'" size="small">
                   {{ model.replaced ? '已更新' : '当前版本' }}
                 </el-tag>
@@ -211,14 +215,24 @@
         </el-card>
       </el-col>
     </el-row>
+
+    <!-- 版本管理对话框 -->
+    <VersionManageDialog
+      v-model:visible="versionDialogVisible"
+      :device-type="versionDialogDeviceType"
+      :current-version="versionDialogCurrentVersion"
+      @confirm-rollback="handleVersionRollbackSuccess"
+    />
   </div>
 </template>
 
 <script setup>
 import { ref, reactive, onMounted, computed } from 'vue'
 import { ElMessage } from 'element-plus'
+import { Refresh, Clock } from '@element-plus/icons-vue'
 import { getModelMetrics, retrainModel, getModelVersions, getDataset } from '@/api/ml'
 import { getThreshold, updateThreshold } from '@/api/alert'
+import VersionManageDialog from '@/components/VersionManageDialog.vue'
 
 const retrainLoading = ref(false)
 const singleTrainLoading = reactive({})
@@ -392,6 +406,22 @@ onMounted(() => {
   loadThreshold()
   loadDatasetData()
 })
+
+// 版本管理对话框
+const versionDialogVisible = ref(false)
+const versionDialogDeviceType = ref('')
+const versionDialogCurrentVersion = ref('')
+
+function openVersionDialog(model) {
+  versionDialogDeviceType.value = model.deviceType
+  versionDialogCurrentVersion.value = model.version
+  versionDialogVisible.value = true
+}
+
+function handleVersionRollbackSuccess() {
+  loadMetrics()
+  loadVersions()
+}
 </script>
 
 <style scoped>
