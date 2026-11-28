@@ -78,91 +78,12 @@
   },
   "device_results": {
     "工业机器人": {
-      "new_metrics": {
-        "accuracy": 0.8890675241157556,
-        "precision": 0.15853658536585366,
-        "recall": 1.0,
-        "f1_score": 0.2736842105263158,
-        "roc_auc": 1.0,
-        "training_samples": 1449,
-        "test_samples": 622,
-        "positive_samples": 53,
-        "negative_samples": 2018,
-        "feature_count": 15,
-        "feature_importance": {
-          "temperature_current": 1.9479306929454459,
-          "temperature_trend": -0.26437646180961955,
-          "temperature_volatility": -1.6056859114718853,
-          "temperature_accumulation": -1.4715060090781666,
-          "temperature_moving_avg": 2.0537111351055897,
-          "vibration_current": 0.9073421391649126,
-          "vibration_trend": -1.5712361060376643,
-          "vibration_volatility": 1.2933152370394196,
-          "vibration_accumulation": 1.0804836352116787,
-          "vibration_moving_avg": 2.3230405022839453,
-          "pressure_current": 0.4760962499650621,
-          "pressure_trend": -0.07717795201330921,
-          "pressure_volatility": -0.4328499535026201,
-          "pressure_accumulation": 1.0804836352116804,
-          "pressure_moving_avg": 1.990388174569993
-        },
-        "model_loaded": true,
-        "trained_at": "2026-05-05T18:43:33.771197",
-        "improvement": {
-          "f1": -0.6640871353492268,
-          "roc_auc": 0.009537446394425886
-        }
-      },
-      "old_metrics": {
-        "accuracy": 0.9426666666666667,
-        "precision": 0.927038626609442,
-        "recall": 0.9487554904831625,
-        "f1_score": 0.9377713458755427,
-        "roc_auc": 0.9904625536055741,
-        "training_samples": 3500,
-        "test_samples": 1500,
-        "feature_count": 15,
-        "trained_at": "2026-05-01T00:35:09.412582",
-        "mix_info": {
-          "real_positive": 0,
-          "real_negative": 0,
-          "sim_total": 5000,
-          "sim_positive": 2289,
-          "sim_negative": 2711,
-          "total_samples": 5000,
-          "real_ratio": 0.0,
-          "sim_ratio": 0.9
-        },
-        "model_loaded": true,
-        "feature_importance": {
-          "temperature_current": 0.5439427295096216,
-          "temperature_trend": 0.28235091340201945,
-          "temperature_volatility": 0.0637892190504519,
-          "temperature_accumulation": 0.0,
-          "temperature_moving_avg": -0.6486321272988016,
-          "vibration_current": 0.735209096131195,
-          "vibration_trend": -0.689061968786238,
-          "vibration_volatility": -0.6309905421753206,
-          "vibration_accumulation": 4.556684591944054,
-          "vibration_moving_avg": 1.3883855799335476,
-          "pressure_current": 0.2737281446181482,
-          "pressure_trend": 0.6184799063751049,
-          "pressure_volatility": -0.13718700304141643,
-          "pressure_accumulation": 0.0,
-          "pressure_moving_avg": 0.0874987907893602
-        }
-      },
-      "improvement": {
-        "f1": -0.6640871353492268,
-        "roc_auc": 0.009537446394425886
-      },
-      "should_replace": false,
-      "version": "v3",
+      "error": "数据不足: 仅 0 个有效窗口（需 >= 500）",
       "data_info": {
-        "real_samples": 2071,
-        "positive": 53,
-        "negative": 2018,
-        "source": "influxdb"
+        "real_samples": 0,
+        "positive": 0,
+        "negative": 0,
+        "source": "insufficient"
       }
     },
     "数控机床": {
@@ -187,5 +108,5 @@
     }
   },
   "data_source": "influxdb",
-  "updated_at": "2026-05-05T18:43:33.779181"
+  "updated_at": "2026-06-01T17:52:18.217894"
 }

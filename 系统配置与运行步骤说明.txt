@@ -1,0 +1,228 @@
+================================================================
+          故障预警系统 — 系统配置参数与运行步骤说明
+================================================================
+
+一、系统概述
+----------------------------------------------------------------
+本系统为基于Spring Cloud微服务架构的故障预警系统，包含：
+  - 注册中心：Eureka Server
+  - 网关服务：Spring Cloud Gateway
+  - 业务服务：用户服务、设备服务、数据采集服务、告警服务
+  - 机器学习服务：Flask (Python)
+  - 前端：Vue 3 + Vite
+
+二、基础设施配置
+----------------------------------------------------------------
+
+1. MySQL 数据库
+   - 版本：MySQL 8.0.40
+   - 端口：3306
+   - 用户名：root
+   - 密码：1234
+   - 数据库：
+     (1) fault_warning_user    — 用户服务
+     (2) fault_warning_device  — 设备服务
+     (3) fault_warning_alert   — 告警服务/数据采集
+
+2. InfluxDB 时序数据库
+   - 版本：2.7.12
+   - 端口：8086
+   - 地址：http://localhost:8086
+   - 组织（Org）：cy
+   - Token：CexQOQRSk8eHkEaZGLWUEH9qcRtCeaxeeOGKunkU5NPPvSiZe8MuYvdRWL1CDonBcRJvZnVUWxDxuyh7OZKYqQ==
+   - Bucket（桶）：sensor_data、device_data
+
+三、各服务端口配置
+----------------------------------------------------------------
+
+  服务名称            | 端口  | 说明
+  --------------------|------|-------------------------------
+  Eureka Server       | 8761 | 注册中心
+  Gateway Service     | 8080 | API网关
+  User Service        | 8081 | 用户管理、认证
+  Device Service      | 8082 | 设备管理
+  Data Collector      | 8083 | 数据采集
+  Alert Service       | 8084 | 告警服务
+  ML Service (Flask)  | 5000 | 机器学习预测
+  Frontend (Vue)      | 3000 | 前端页面
+
+四、各服务详细配置
+----------------------------------------------------------------
+
+1. Eureka Server（注册中心）
+   配置文件：eureka-server/src/main/resources/application.yml
+   端口：8761
+   注册地址：http://localhost:8761/eureka/
+   特征：关闭自我保护（self-preservation: false）
+
+2. Gateway Service（API网关）
+   配置文件：gateway-service/src/main/resources/application.yml
+   端口：8080
+   路由规则：
+     /api/user/**, /api/auth/**, /api/operation-log/**   → user-service
+     /api/device/**, /api/maintenance/**, /api/report/**  → device-service
+     /api/collector/**, /api/sensor-config/**             → data-collector-service
+     /api/alert/**, /api/message/**                       → alert-service
+     /api/ml/**                                           → http://localhost:5000
+     /ws/**                                               → alert-service (WebSocket)
+   JWT密钥：${JWT_SECRET}
+   JWT过期时间（默认）：86400000ms（24小时）
+
+3. User Service（用户服务）
+   配置文件：user-service/src/main/resources/application.yml
+   端口：8081
+   数据库：fault_warning_user
+   JWT密钥：${JWT_SECRET}
+   JWT过期时间（默认）：86400000ms（24小时）
+   Swagger：http://localhost:8081/swagger-ui.html
+
+4. Device Service（设备服务）
+   配置文件：device-service/src/main/resources/application.yml
+   端口：8082
+   数据库：fault_warning_device
+   Swagger：http://localhost:8082/swagger-ui.html
+
+5. Data Collector Service（数据采集服务）
+   配置文件：data-collector-service/src/main/resources/application.yml
+   端口：8083
+   数据库：fault_warning_alert
+   InfluxDB：url=http://localhost:8086, org=cy, bucket=sensor_data
+   InfluxDB Token：${INFLUXDB_TOKEN}（默认：myDefaultInfluxDBTokenForDevelopment）
+   ML服务：url=http://localhost:5000
+   断路器：针对ML Service开启熔断保护（滑动窗口10次，失败阈值50%）
+
+6. Alert Service（告警服务）
+   配置文件：alert-service/src/main/resources/application.yml
+   端口：8084
+   数据库：fault_warning_alert
+   InfluxDB：url=http://localhost:8086, org=cy, bucket=sensor_data
+   InfluxDB Token：${INFLUXDB_TOKEN}（默认：myDefaultInfluxDBTokenForDevelopment）
+   ML服务：url=http://localhost:5000
+   ML API密钥：${ML_API_KEY}（默认：myDefaultMLApiKey）
+   JWT密钥：${JWT_SECRET}
+   Swagger：http://localhost:8084/swagger-ui.html
+
+7. ML Service（机器学习服务）
+   代码路径：ml-service/
+   启动文件：app.py
+   Python：D:\python\python.exe
+   端口：5000
+   算法：Logistic Regression（逻辑回归）
+   特征：15维特征向量
+   设备类型：6种（详见 config/device_profiles.json）
+   限流：2000次/天，500次/小时
+
+8. Frontend（前端）
+   代码路径：frontend/
+   端口：3000
+   构建工具：Vite
+   API代理：/api → http://localhost:8080
+   启动命令：npm run dev
+
+五、系统环境变量汇总
+----------------------------------------------------------------
+
+  变量名                    | 默认值                                           | 说明
+  -------------------------|-------------------------------------------------|-------------------------------
+  JWT_SECRET               | （必须手动设置，无默认值）                       | JWT签名密钥，用于生成和验证Token
+  JWT_EXPIRATION           | 86400000                                         | JWT过期时间(ms)，默认24小时
+  MYSQL_URL                | jdbc:mysql://localhost:3306/{db}                 | MySQL连接地址
+  MYSQL_USER               | root                                             | MySQL用户名
+  MYSQL_PASSWORD           | 1234）                | MySQL密码
+  INFLUXDB_URL             | http://localhost:8086                            | InfluxDB地址
+  INFLUXDB_TOKEN           | myDefaultInfluxDBTokenForDevelopment              | InfluxDB访问令牌
+  INFLUXDB_ORG             | cy                                               | InfluxDB组织
+  INFLUXDB_BUCKET          | sensor_data                                      | InfluxDB桶名
+  ML_SERVICE_URL           | http://localhost:5000                            | ML服务地址
+  ML_API_KEY               | myDefaultMLApiKey                                | ML服务API密钥
+
+六、启动步骤（严格按此顺序）
+----------------------------------------------------------------
+
+  【第1步】启动 MySQL
+  ---
+  命令：net start MySQL
+  验证：mysql -u root -p1234 -e "SHOW DATABASES;"
+  ---
+
+  【第2步】启动 InfluxDB
+  ---
+  cd demo
+  命令：influxd.exe
+  验证：浏览器访问 http://localhost:8086
+  ---
+
+  【第3步】启动 Eureka Server（注册中心）
+  ---
+  cd demo/eureka-server
+  mvn spring-boot:run
+  验证：浏览器访问 http://localhost:8761，看到注册中心页面
+  ---
+
+  【第4步】启动 Gateway Service（API网关）
+  ---
+  cd demo/gateway-service
+  mvn spring-boot:run
+  ---
+
+  【第5步】启动 User Service（用户服务）
+  ---
+  cd demo/user-service
+  mvn spring-boot:run
+  验证：http://localhost:8081/swagger-ui.html
+  ---
+
+  【第6步】启动 Device Service（设备服务）
+  ---
+  cd demo/device-service
+  mvn spring-boot:run
+  验证：http://localhost:8082/swagger-ui.html
+  ---
+
+  【第7步】启动 Data Collector Service（数据采集服务）
+  ---
+  cd demo/data-collector-service
+  mvn spring-boot:run
+  ---
+
+  【第8步】启动 Alert Service（告警服务）
+  ---
+  cd demo/alert-service
+  mvn spring-boot:run
+  验证：http://localhost:8084/swagger-ui.html
+  ---
+
+  【第9步】启动 ML Service（机器学习服务）
+  ---
+  cd demo/ml-service
+  D:\python\python.exe app.py
+  验证：http://localhost:5000/predict/device_type/health
+  ---
+
+  【第10步】启动 Frontend（前端）
+  ---
+  cd demo/frontend
+  npm run dev
+  验证：浏览器访问 http://localhost:3000
+  ---
+
+七、启动前必做配置
+----------------------------------------------------------------
+
+  设置 JWT_SECRET
+  命令：set JWT_SECRET=一串任意字符（如 set JWT_SECRET=mySecretKey123）
+  作用：用于用户登录Token的生成和验证，所有带JWT校验的服务都需要
+
+
+八、注意事项
+----------------------------------------------------------------
+
+  1. 服务启动顺序必须按照第六节的顺序
+  2. Eureka 必须最先启动，前端最后启动
+  3. 首次运行 mvn spring-boot:run 会自动下载 Maven 依赖
+  4. 可以在 http://localhost:8761 查看各服务是否已注册到 Eureka
+  5. 所有微服务都注册成功后，再启动前端
+
+================================================================
+                            文档结束
+================================================================
